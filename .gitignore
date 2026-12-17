@@ -5,3 +5,5 @@ coverage/
 .env
 .env.*
 .skillbench/runs/
+.skillbench/npm-cache/
+skillbench-*.tgz

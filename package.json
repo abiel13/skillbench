@@ -2,17 +2,29 @@
   "name": "skillbench",
   "version": "0.0.0",
   "private": true,
+  "description": "Run paired local evaluations of Codex skills with independent grading.",
+  "bin": { "skillbench": "dist/cli.js" },
+  "files": ["dist/**/*.js", "examples/cart-zero/fixture/package.json", "examples/cart-zero/fixture/src/cart.js", "examples/cart-zero/reference/package.json", "examples/cart-zero/reference/src/cart.js", "examples/cart-zero/grader/*.mjs", "examples/cart-zero/runtime/Dockerfile", "examples/cart-zero/runtime/launch.mjs", "examples/cart-zero/runtime/preflight.mjs", "examples/cart-zero/runtime/wsl-native.py", "examples/cart-zero/runtime/config.toml", "examples/cart-zero/runtime/protected-canary.txt", "AGENTS.md", "examples/cart-zero/grader/result-handler.d.mts", "examples/skills/boundary-testing/SKILL.md", ".dockerignore", "docs/live-baseline.md", "docs/mvp.md"],
   "type": "module",
   "engines": {
     "node": ">=26 <27"
   },
   "scripts": {
     "dev": "tsx src/cli.ts",
+    "demo": "tsx src/cli.ts demo",
+    "prepack": "npm run build",
+    "verify:package": "node scripts/package-smoke.mjs",
+    "verify:release": "npm run check && npm run verify:package",
     "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests",
-    "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "lint": "eslint src tests examples/cart-zero/grader",
+    "test": "vitest run --no-file-parallelism --testTimeout=30000",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "verify:cart-zero": "node examples/cart-zero/grader/verify.mjs",
+    "verify:cart-zero-runner": "tsx src/cli.ts verify cart-zero-runner",
+    "verify:cart-zero-wsl-handoff": "tsx scripts/verify-wsl-handoff.ts",
+    "verify:codex-adapter": "vitest run tests/codex-process-adapter.test.ts tests/codex-runner-integration.test.ts",
+    "build:cart-zero-runtime": "docker build --platform=linux/amd64 -f examples/cart-zero/runtime/Dockerfile -t skillbench/codex-runner:0.177.1 ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
