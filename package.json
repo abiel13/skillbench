@@ -1,10 +1,39 @@
 {
-  "name": "skillbench",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@abiel13/skillbench",
+  "version": "0.1.0",
   "description": "Run paired local evaluations of Codex skills with independent grading.",
-  "bin": { "skillbench": "dist/cli.js" },
-  "files": ["dist/**/*.js", "examples/cart-zero/fixture/package.json", "examples/cart-zero/fixture/src/cart.js", "examples/cart-zero/reference/package.json", "examples/cart-zero/reference/src/cart.js", "examples/cart-zero/grader/*.mjs", "examples/cart-zero/runtime/Dockerfile", "examples/cart-zero/runtime/launch.mjs", "examples/cart-zero/runtime/preflight.mjs", "examples/cart-zero/runtime/wsl-native.py", "examples/cart-zero/runtime/config.toml", "examples/cart-zero/runtime/protected-canary.txt", "AGENTS.md", "examples/cart-zero/grader/result-handler.d.mts", "examples/skills/boundary-testing/SKILL.md", ".dockerignore", "docs/live-baseline.md", "docs/mvp.md"],
+  "bin": {
+    "skillbench": "dist/cli.js"
+  },
+  "files": [
+    ".agents/plugins/marketplace.json",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "dist/**/*.js",
+    "ui/*",
+    "examples/cart-zero/fixture/package.json",
+    "examples/cart-zero/fixture/src/cart.js",
+    "examples/cart-zero/reference/package.json",
+    "examples/cart-zero/reference/src/cart.js",
+    "examples/cart-zero/grader/*.mjs",
+    "examples/cart-zero/runtime/Dockerfile",
+    "examples/cart-zero/runtime/launch.mjs",
+    "examples/cart-zero/runtime/preflight.mjs",
+    "examples/cart-zero/runtime/wsl-native.py",
+    "examples/cart-zero/runtime/config.toml",
+    "examples/cart-zero/runtime/protected-canary.txt",
+    "AGENTS.md",
+    "examples/cart-zero/grader/result-handler.d.mts",
+    "examples/skills/boundary-testing/SKILL.md",
+    ".dockerignore",
+    "docs/live-baseline.md",
+    "docs/mvp.md",
+    "docs/screenshots/overview.jpg",
+    "docs/screenshots/zero-check.jpg",
+    "plugins/skillbench/plugin.json",
+    "plugins/skillbench/skills/skillbench/SKILL.md",
+    "plugins/skillbench/assets/mark.png"
+  ],
   "type": "module",
   "engines": {
     "node": ">=26 <27"
@@ -35,5 +64,17 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^4.1.12"
+  },
+  "license": "MIT",
+  "repository": {
+    "url": "git+https://github.com/abiel13/skillbench.git",
+    "type": "git"
+  },
+  "bugs": {
+    "url": "https://github.com/abiel13/skillbench/issues"
+  },
+  "homepage": "https://github.com/abiel13/skillbench#readme",
+  "publishConfig": {
+    "access": "public"
   }
 }

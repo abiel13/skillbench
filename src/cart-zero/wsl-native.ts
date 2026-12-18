@@ -258,6 +258,7 @@ export class WslCodexAdapter implements AgentAdapter {
         prompt: input.prompt, workspace: wslPath(input.workspacePath), marker,
       }) + '\n'});
       if (frame) {
+        input.onExport?.();
         try {
           return {...exit, workspaceExport: restoreWorkspace(input.workspacePath, frame, selected.credential)};
         } catch (error) {

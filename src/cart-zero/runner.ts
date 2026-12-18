@@ -98,6 +98,7 @@ export interface AgentRunInput {
   onEvent(event: AgentEvent, persistToTrace?: boolean): void;
   onTraceChunk(chunk: Uint8Array): void;
   onStderrChunk(chunk: string): void;
+  onExport?(): void;
 }
 
 export interface AgentAdapter {
@@ -158,6 +159,7 @@ export interface LiveBackendProbe {
 }
 
 export interface BaselineRunOptions {
+  onPhase?: (phase: 'preparing' | 'executing' | 'exporting' | 'grading') => void;
   destination?: { runId: string; runDirectory: string };
   skill?: { name: string; path: string; hash: string };
   artifactBytes?: number;
@@ -302,10 +304,23 @@ export function hashTree(root: string): string {
   return digestSnapshot(treeSnapshot(root));
 }
 
+const renameDelay = new Int32Array(new SharedArrayBuffer(4));
+
+export function replaceFileAtomic(temporaryPath: string, path: string): void {
+  for (let attempt = 0; ; attempt++) {
+    try { renameSync(temporaryPath, path); return; }
+    catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(code ?? '') || attempt >= 20) throw error;
+      Atomics.wait(renameDelay, 0, 0, 50);
+    }
+  }
+}
+
 export function writeJsonAtomic(path: string, value: unknown): void {
   const temporaryPath = `${path}.${randomUUID()}.tmp`;
   writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
-  renameSync(temporaryPath, path);
+  replaceFileAtomic(temporaryPath, path);
 }
 
 function createRunDirectory(projectRoot: string, configuredRunsDirectory?: string): {
@@ -679,6 +694,7 @@ async function executeAdapter(
   externalSignal: AbortSignal | undefined,
   imageId?: string,
   artifactBytes?: number,
+  onExport?: () => void,
 ): Promise<{
   exit: AgentExit | null;
   error: unknown;
@@ -734,6 +750,7 @@ async function executeAdapter(
       prompt,
       model,
       signal: timeoutController.signal,
+      onExport,
       onEvent: (event, persistToTrace = true) =>
         appendEvent(tracePath, events, event, persistToTrace),
       onTraceChunk: (chunk) => appendFileSync(tracePath, chunk),
@@ -783,6 +800,7 @@ async function executeAdapter(
 }
 
 export async function runCartZeroBaseline(options: BaselineRunOptions): Promise<BaselineRunReport> {
+  options.onPhase?.('preparing');
   const projectRoot = resolve(options.projectRoot);
   const fixtureRoot = join(projectRoot, 'examples', 'cart-zero', 'fixture');
   const referenceRoot = join(projectRoot, 'examples', 'cart-zero', 'reference');
@@ -934,6 +952,7 @@ export async function runCartZeroBaseline(options: BaselineRunOptions): Promise<
     : { adapter: 'deterministic-test' };
   writeJsonAtomic(join(runDirectory, artifactNames.manifest), manifest);
 
+  options.onPhase?.('executing');
   const execution = await executeAdapter(
     options.adapter,
     runId,
@@ -945,7 +964,9 @@ export async function runCartZeroBaseline(options: BaselineRunOptions): Promise<
     options.externalSignal,
     report.preflight?.runnerImage?.imageId ?? undefined,
     options.artifactBytes,
+    () => options.onPhase?.('exporting'),
   );
+  options.onPhase?.('exporting');
   report.reportedModel = execution.exit?.reportedModel ?? null;
   report.workspaceExport = execution.exit?.workspaceExport;
   report.truncated = execution.exit?.truncated ?? false;
@@ -1083,6 +1104,8 @@ export async function runCartZeroBaseline(options: BaselineRunOptions): Promise<
       report.candidateScore = false;
       report.message = `Output contract failed before grading: ${report.disallowedPaths.join(', ')}.`;
     } else {
+      options.onPhase?.('grading');
+      await new Promise<void>(resolve => setImmediate(resolve));
       const graderStartedAt = performance.now();
       report.grader.checks = cartZeroTask.checkIds.map((checkId) => {
         const checkStartedAt = performance.now();

@@ -10,6 +10,7 @@ import {
 } from './cart-zero/command.js';
 import { parseDockerAuth, probeLiveBackend } from './cart-zero/live-runtime.js';
 import { verifyCartZeroRunner } from './cart-zero/verify.js';
+import { serveUi } from './ui-server.js';
 
 const helpText = `SkillBench — compare Codex performance on the same engineering task with and without an additional skill.
 
@@ -20,6 +21,7 @@ Usage:
   skillbench --version
   skillbench init [directory]             Create experiment.json and a sample skill
   skillbench tasks                        List bundled tasks
+  skillbench ui [--port N] [--no-open]     Open the local experiment workspace
   skillbench demo                         Three scripted pairs with real grading
   skillbench doctor [--config file] [--auth METHOD]
                                          Check offline and live prerequisites
@@ -80,6 +82,7 @@ export async function runCli(args: string[], dependencies: CliDependencies): Pro
       stdout(version + '\n');
       return 0;
     }
+    if (args[0] === 'ui') return await serveUi(args.slice(1), dependencies, stdout);
     if (args[0] === 'run' && args[1] === 'cart-zero-baseline') {
       const command = await runCartZeroBaselineCommand(args.slice(2), dependencies);
       stdout(`${command.terminalMessage}\n`);

@@ -60,7 +60,7 @@ function prepare(cwd: string, values: Map<string,string>, demo: boolean) {
   return { config, skill, output, demo };
 }
 
-function diagnose(cwd: string, values: Map<string,string>) {
+export function diagnose(cwd: string, values: Map<string,string>) {
   const backend = parseLiveBackend(values.get('backend'));
   const authMethod = authForBackend(backend, values.get('auth'));
   const compatibilityOnly = values.has('compatibility');

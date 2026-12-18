@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setImmediate as yieldToSignals } from 'node:timers/promises';
-import { runCartZeroBaseline, writeJsonAtomic, type LiveBackendProbe } from './cart-zero/runner.js';
+import { replaceFileAtomic, runCartZeroBaseline, writeJsonAtomic, type LiveBackendProbe } from './cart-zero/runner.js';
 import { CartZeroTestAdapter, type TestScenario } from './cart-zero/test-adapter.js';
 import { DockerCodexAdapter, graderContainerTimeoutMs, parseDockerAuth, probeLiveBackend, runIsolatedCheck, type AuthMethod } from './cart-zero/live-runtime.js';
 import { authForBackend, parseLiveBackend, probeWslBackend, WslCodexAdapter, type LiveBackend } from './cart-zero/wsl-native.js';
@@ -23,7 +23,7 @@ function scenarioFor(pair: number, arm: Arm, demo: boolean): TestScenario {
 function writeText(path: string, text: string) {
   const temp = path + '.' + randomUUID();
   writeFileSync(temp, text, { flag: 'wx', mode: 0o600 });
-  renameSync(temp, path);
+  replaceFileAtomic(temp, path);
 }
 
 export function generate(directory: string, experiment: Experiment) {
@@ -138,6 +138,7 @@ interface ExecutionOptions extends Inputs {
   progress: (text: string) => void;
   signal?: AbortSignal;
   probe?: () => LiveBackendProbe | Promise<LiveBackendProbe>;
+  onLifecycle?: (event: { runId: string; pairId?: number; arm?: Arm; phase: string }) => void;
 }
 
 export async function experiment(options: ExecutionOptions) {
@@ -172,6 +173,7 @@ export async function experiment(options: ExecutionOptions) {
   };
   const save = () => writeJsonAtomic(join(directory, 'manifest.json'), manifest);
   save();
+  options.onLifecycle?.({ runId, phase: 'preparing' });
   const lock = {
     schemaVersion: 1, version, runId, task, config, skillHash: skill.hash, demo,
     inputHash: inputHash(config, task, skill.hash, demo, authMethod, backend), node: process.version,
@@ -210,6 +212,7 @@ export async function experiment(options: ExecutionOptions) {
         const treatment = arm === 'treatment';
         progress('Pair ' + pairId + '/' + config.repetitions + ' · ' + arm + (scenario ? ' · simulated ' + scenario : ''));
         const result = await runCartZeroBaseline({
+          onPhase: phase => options.onLifecycle?.({ runId, pairId, arm, phase }),
           projectRoot: packageRoot,
           destination: { runId: runId + '-' + pairId + '-' + arm, runDirectory },
           mode: simulated ? 'test' : 'live', model: simulated ? undefined : config.agent.model,
@@ -236,6 +239,7 @@ export async function experiment(options: ExecutionOptions) {
         });
         manifest.completed.push(relativeDirectory);
         save();
+        options.onLifecycle?.({ runId, pairId, arm, phase: 'finished' });
         progress(arm + ' · ' + result.status + ' · ' + result.message);
       }
       if (signal?.aborted || preflight?.verified === false) break;
@@ -251,6 +255,7 @@ export async function experiment(options: ExecutionOptions) {
   manifest.finishedAt = new Date().toISOString();
   const report = generate(directory, { ...manifest, attempts });
   save();
+  options.onLifecycle?.({ runId, phase: manifest.status });
   const expectedDemo = demo && attempts.length === 6 && attempts.every(a =>
     a.scenario === 'startup-failure' ? a.agentExecution.status === 'startup_failed' :
       a.candidateScore === (a.scenario === 'correct-edit'));

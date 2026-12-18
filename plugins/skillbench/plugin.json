@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skillbench",
+  "version": "0.1.0",
+  "description": "Review paired Codex skill evaluations and their independent grading evidence.",
+  "author": {
+    "name": "SkillBench contributors",
+    "url": "https://github.com/abiel13/skillbench"
+  },
+  "homepage": "https://github.com/abiel13/skillbench#readme",
+  "repository": "https://github.com/abiel13/skillbench",
+  "license": "MIT",
+  "keywords": ["codex", "evaluation", "skills"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SkillBench",
+        "shortDescription": "Compare Codex skill runs with grading evidence.",
+        "longDescription": "Open the local SkillBench workspace, inspect saved comparisons and patches, or prepare a paired experiment.",
+        "developerName": "SkillBench contributors",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://github.com/abiel13/skillbench",
+        "defaultPrompt": [
+          "Open SkillBench and show my saved comparisons.",
+          "Help me run the offline SkillBench demo."
+        ],
+        "brandColor": "#304EAB",
+        "composerIcon": "./assets/mark.png",
+        "logo": "./assets/mark.png"
+      }
+    }
+  }
+}
