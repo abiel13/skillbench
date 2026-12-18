@@ -29,7 +29,9 @@ try {
   }
   assert(paths.includes('examples/skills/boundary-testing/SKILL.md'));
   for (const file of ['.agents/plugins/marketplace.json', 'plugins/skillbench/plugin.json',
-    'plugins/skillbench/skills/skillbench/SKILL.md', 'plugins/skillbench/assets/mark.png']) {
+    'plugins/skillbench/skills/skillbench/SKILL.md', 'plugins/skillbench/assets/mark.png',
+    'plugins/skillbench/runtime/lib/cli.js', 'plugins/skillbench/runtime/lib/ui-worker.js',
+    'plugins/skillbench/runtime/ui/index.html', 'plugins/skillbench/runtime/examples/cart-zero/grader/check.mjs']) {
     assert(paths.includes(file), 'Missing plugin asset: ' + file);
   }
   assert(paths.every(path => /^(?:(?:package\.json|README\.md|LICENSE|CONTRIBUTING\.md|SECURITY\.md|AGENTS\.md|\.dockerignore|\.agents\/plugins\/marketplace\.json)$|docs\/|dist\/|examples\/|ui\/|plugins\/skillbench\/)/.test(path)

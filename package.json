@@ -1,6 +1,6 @@
 {
   "name": "@abiel13/skillbench",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Run paired local evaluations of Codex skills with independent grading.",
   "bin": {
     "skillbench": "dist/cli.js"
@@ -32,7 +32,8 @@
     "docs/screenshots/zero-check.jpg",
     "plugins/skillbench/plugin.json",
     "plugins/skillbench/skills/skillbench/SKILL.md",
-    "plugins/skillbench/assets/mark.png"
+    "plugins/skillbench/assets/mark.png",
+    "plugins/skillbench/runtime/**"
   ],
   "type": "module",
   "engines": {
@@ -43,7 +44,9 @@
     "demo": "tsx src/cli.ts demo",
     "prepack": "npm run build",
     "verify:package": "node scripts/package-smoke.mjs",
-    "verify:release": "npm run check && npm run verify:package",
+    "verify:release": "npm run check && npm run verify:plugin && npm run verify:package",
+    "build:plugin": "npm run build && node scripts/plugin-runtime.mjs",
+    "verify:plugin": "node scripts/plugin-runtime.mjs --check && node scripts/plugin-smoke.mjs",
     "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests examples/cart-zero/grader",

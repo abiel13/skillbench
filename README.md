@@ -30,7 +30,7 @@ codex plugin marketplace add .
 codex plugin add skillbench@skillbench-repo
 ~~~
 
-Alternatively, restart the ChatGPT desktop app and install **SkillBench** from the SkillBench marketplace in the Plugins Directory. In a fresh Codex session with the checkout open, ask “Open SkillBench and show my saved comparisons.” The plugin guides the local CLI and browser workspace. Install dependencies with `npm ci` first.
+Alternatively, restart the ChatGPT desktop app and install **SkillBench** from the SkillBench marketplace in the Plugins Directory. In a fresh Codex session, ask “Open SkillBench and show my saved comparisons.” The plugin includes its runtime and uses the current workspace for saved runs. If history is empty, provide the path to the workspace containing `.skillbench/runs/`. Node.js 26 is required.
 
 The plugin is distributed from this repository. It has no hosted service or automatic access to your runs. The marketplace command adds a local source to Codex settings.
 

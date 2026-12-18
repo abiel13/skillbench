@@ -1,0 +1,10 @@
+{
+  "name": "skillbench-plugin-runtime",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node lib/cli.js",
+    "build:cart-zero-runtime": "docker build --platform=linux/amd64 -f examples/cart-zero/runtime/Dockerfile -t skillbench/codex-runner:0.177.1 ."
+  }
+}

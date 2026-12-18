@@ -5,12 +5,14 @@ description: Open the local SkillBench workspace, review saved paired Codex eval
 
 # SkillBench
 
-Locate the SkillBench checkout. Confirm its package name is `@abiel13/skillbench` and its CLI and cart-zero example are present. Use the checkout as the working directory. If it is unavailable, point the user to https://github.com/abiel13/skillbench and its README for setup.
+Use the runtime bundled with this installed plugin. Resolve `../../runtime/lib/cli.js` relative to the directory containing this SKILL.md. The source checkout is not required. Check `node --version` for Node.js 26 and run `node "<resolved-cli-path>" --version` to verify the runtime.
 
-For a first visit, check that Node.js 26 is active and run `npm ci` if dependencies are missing. Launch the local workspace with `npm run dev -- ui --port 4173` when asked to open it. Share the loopback URL printed by the process. If that port is occupied, check whether an existing SkillBench instance is available or choose another port.
+Use the user's current workspace as the working directory. Launch `node "<resolved-cli-path>" ui --port 4173` when asked to open SkillBench. Share the loopback URL printed by the process. If the port is occupied, use `--port 0` to select a free port.
 
-For a saved comparison, use Run history or the existing CLI results command. Inspect the saved arm outcomes, individual checks and actual patch. Explain missing grades and distinguish skill availability from observed invocation. Opening evidence makes no model call.
+Saved comparisons belong to the workspace containing `.skillbench/runs/`. For a saved comparison, use Run history or `node "<resolved-cli-path>" results`. If the current workspace has no saved runs, say so and ask for the workspace path. Do not create a run to fill an empty history. Inspect the saved arm outcomes, individual checks and actual patch. Explain missing grades and distinguish skill availability from observed invocation. Opening evidence makes no model call.
 
-For a walkthrough, use the UI's offline simulation or `npm run demo`. Clearly label simulated edits and grades. They do not measure Codex.
+For a walkthrough requested by the user, use the UI's offline simulation or `node "<resolved-cli-path>" demo`. Clearly label simulated edits and grades. They do not measure Codex.
 
-Live runs consume quota and require the verified runtime and authentication described in `docs/live-baseline.md`. Obtain explicit authorization for the model and number of attempts before starting. Follow the documented preflight and stop on a failed prerequisite. Never request secrets in chat or include credentials in logs. Report the saved run location, outcomes and any unverified evidence.
+Live runs consume quota and require the verified runtime and authentication described in the bundled `../../runtime/docs/live-baseline.md` relative to this skill directory. Obtain explicit authorization for the model and number of attempts before starting. Follow the documented preflight and stop on a failed prerequisite. Never request secrets in chat or include credentials in logs. Report the saved run location, outcomes and any unverified evidence.
+
+If the bundled runtime is missing, explain the installation problem and point to https://github.com/abiel13/skillbench for recovery. Request access to the plugin directory if the environment requires it.
