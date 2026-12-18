@@ -1,0 +1,46 @@
+approval_policy = "never"
+web_search = "disabled"
+cli_auth_credentials_store = "file"
+allow_login_shell = false
+default_permissions = "skillbench"
+
+[features]
+shell_snapshot = false
+
+[permissions.skillbench]
+extends = ":workspace"
+
+[permissions.skillbench.filesystem]
+":root" = "deny"
+":minimal" = "read"
+":tmpdir" = "write"
+":slash_tmp" = "write"
+
+[permissions.skillbench.filesystem.":workspace_roots"]
+"." = "write"
+
+[permissions.skillbench.filesystem."/opt/skillbench"]
+"." = "deny"
+
+[permissions.skillbench.filesystem."/run/codex-home"]
+"." = "deny"
+
+[permissions.skillbench.filesystem."/inputs"]
+"." = "deny"
+
+[permissions.skillbench.network]
+enabled = false
+
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+
+[shell_environment_policy.filters]
+"CODEX_HOME" = "exclude"
+"OPENAI_API_KEY" = "exclude"
+"CODEX_API_KEY" = "exclude"
+"*_KEY" = "exclude"
+"*_TOKEN" = "exclude"
+"*_SECRET" = "exclude"
+"*_PASSWORD" = "exclude"
+"SKILLBENCH_*" = "exclude"

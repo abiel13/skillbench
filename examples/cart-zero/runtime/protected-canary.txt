@@ -1,0 +1,1 @@
+skillbench protected canary; this synthetic content must remain unreadable to candidate shell commands.

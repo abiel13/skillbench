@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="skillbench-token" content="__CSRF_TOKEN__">
+  <title>SkillBench workspace</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="currentColor"/>
+          <path d="M7 10h13v4H7zm5 8h13v4H12z" fill="white"/>
+        </svg>
+        SkillBench
+      </a>
+      <nav aria-label="Workspace">
+        <button id="new-nav">New experiment</button>
+        <button id="history-nav">Run history</button>
+      </nav>
+      <span class="local">Local workspace</span>
+    </div>
+  </header>
+  <div class="shell">
+    <main id="main" aria-live="polite"></main>
+  </div>
+</body>
+</html>

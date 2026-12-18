@@ -1,45 +1,69 @@
 # SkillBench
 
-SkillBench is a free, open-source, local-first tool being built to compare how Codex handles the same engineering task with and without an additional skill. It is intended to measure task outcomes and retain evidence so a result can be reviewed.
+Compare how Codex handles the same engineering task with and without an additional skill. SkillBench runs locally, preserves each candidate’s changes, and grades them with an independent checker.
 
-## Current status
+## Try it in two minutes
 
-This repository is at bootstrap stage. The CLI currently prints help only. It does not run experiments or invoke Codex, and the cart fixture and grader are reserved empty directories. There is no reporting or telemetry collection yet.
+Install Node.js 26 and npm, then clone the repository:
 
-## Prerequisites
+```sh
+git clone https://github.com/abiel13/skillbench.git
+cd skillbench
+npm ci
+npm run dev -- ui --port 4173
+```
 
-- Node.js 26 LTS
-- npm (included with Node.js)
-- Git
+Open http://127.0.0.1:4173/ if the browser does not open automatically. Choose **Run simulated pair**, then select the **zero** check to inspect the patch. Simulation uses scripted edits and the real grader. It makes no model calls and cannot establish whether a skill improves Codex.
 
-The Node version is recorded in `.nvmrc`, `package.json`, and GitHub Actions.
+For a terminal-only walkthrough, run `npm run demo`. Open a saved result without starting a new attempt using **Run history**. Evidence is stored in `.skillbench/runs/` on the machine running SkillBench.
 
-## Quickstart
+![Simulated comparison with baseline and treatment outcomes and the candidate patch](docs/screenshots/overview.jpg)
 
-From the repository root:
+The screenshot shows a simulated pair. [Selected check and patch](docs/screenshots/zero-check.jpg)
+
+## Codex plugin
+
+From the cloned repository, add the local marketplace.
+
+~~~sh
+codex plugin marketplace add .
+codex plugin add skillbench@skillbench-repo
+~~~
+
+Alternatively, restart the ChatGPT desktop app and install **SkillBench** from the SkillBench marketplace in the Plugins Directory. In a fresh Codex session, ask “Open SkillBench and show my saved comparisons.” The plugin includes its runtime and uses the current workspace for saved runs. If history is empty, provide the path to the workspace containing `.skillbench/runs/`. Node.js 26 is required.
+
+The plugin is distributed from this repository. It has no hosted service or automatic access to your runs. The marketplace command adds a local source to Codex settings.
+
+## What the comparison measures
+
+The baseline and treatment start with the same fixture and receive identical prompt bytes. Only the treatment receives the selected skill. The independent grader checks the resulting workspace. The cart-zero task covers zero quantities, positive updates, invalid quantities and neighboring lines.
+
+A pair is eligible for a quality comparison only when both arms have valid grades. A single pair is an observation, and repeated trials are needed to assess variability. Skill availability and observed invocation are recorded separately. Missing telemetry stays unknown.
+
+## Run with Codex
+
+Live runs use model quota and require a supported, verified runtime. On Windows, the opt-in WSL native profile uses Ubuntu WSL for Codex and Docker for grading. Follow the [live setup guide](docs/live-baseline.md) to prepare the pinned runtime, sign in and verify isolation. Docker-based execution has its own compatibility requirements.
+
+After setup, open **New experiment**, choose **Live Codex · WSL native**, enter a model available to your account, and check readiness. Starting a live pair requires confirmation. The CLI alternative is documented in the live setup guide.
+
+## Development
 
 ```sh
 npm ci
-npm run dev -- --help
-```
-
-To compile and run the compiled CLI:
-
-```sh
-npm run build
-node dist/cli.js --help
-```
-
-To run the full local verification:
-
-```sh
 npm run check
+npm run verify:release
 ```
 
-## Project layout
+The release check also packs and installs the CLI in a temporary directory and exercises the offline UI. No credentials or live model calls are required. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and experiment rules.
 
-- `docs/mvp.md` contains the supplied MVP specification.
-- `examples/cart-zero/fixture/` and `examples/cart-zero/grader/` reserve the future benchmark workspace and independent grader.
-- `.skillbench/runs/` is reserved for local run artifacts and ignored by Git.
+## Project map
 
-No cart logic, grader, Codex integration, containers, reports, or dashboards are implemented in this bootstrap.
+- `src/` and `ui/` contain the CLI, runner and local browser workspace.
+- `examples/cart-zero/` contains the broken fixture, reference, independent grader and pinned runtime.
+- `examples/skills/boundary-testing/` contains the bundled treatment skill.
+- [Experiment specification](docs/mvp.md) defines the evidence and outcome rules.
+- [Live setup](docs/live-baseline.md) covers authentication, isolation and troubleshooting.
+
+## License
+
+[MIT](LICENSE)
